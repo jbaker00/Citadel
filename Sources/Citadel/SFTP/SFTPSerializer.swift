@@ -130,7 +130,10 @@ final class SFTPMessageSerializer: MessageToByteEncoder {
             out.writeInteger(rename.requestId)
             out.writeSSHString(rename.oldPath)
             out.writeSSHString(rename.newPath)
-            out.writeInteger(rename.flags)
+            // SFTP v3 (draft-ietf-secsh-filexfer-02) SSH_FXP_RENAME has no
+            // flags field; sending one makes strict servers (e.g. asyncssh)
+            // reject the packet with SSH_FX_BAD_MESSAGE. OpenSSH merely
+            // ignored the extra bytes, which is how this went unnoticed.
         }
         
         let length = out.writerIndex - lengthIndex - 4
